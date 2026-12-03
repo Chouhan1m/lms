@@ -1,4 +1,5 @@
 const express = require("express");
+const fs = require("fs/promises");
 const multer = require("multer");
 const {
   uploadMediaToCloudinary,
@@ -8,6 +9,12 @@ const {
 const router = express.Router();
 
 const upload = multer({ dest: "uploads/" });
+
+const cleanupTempFiles = async (paths) => {
+  await Promise.all(
+    paths.filter(Boolean).map((p) => fs.unlink(p).catch(() => {}))
+  );
+};
 
 router.post("/upload", upload.single("file"), async (req, res) => {
   try {
@@ -20,6 +27,8 @@ router.post("/upload", upload.single("file"), async (req, res) => {
     console.log(e);
 
     res.status(500).json({ success: false, message: "Error uploading file" });
+  } finally {
+    await cleanupTempFiles([req.file?.path]);
   }
 });
 
@@ -65,6 +74,8 @@ router.post("/bulk-upload", upload.array("files", 10), async (req, res) => {
     res
       .status(500)
       .json({ success: false, message: "Error in bulk uploading files" });
+  } finally {
+    await cleanupTempFiles((req.files || []).map((f) => f.path));
   }
 });
 
