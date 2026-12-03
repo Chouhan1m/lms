@@ -70,8 +70,8 @@ LMS/
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/Chouhan1m/LMS.git
-cd LMS
+git clone https://github.com/Chouhan1m/lms.git
+cd lms
 ```
 
 ### 2. Backend setup (`server/`)
